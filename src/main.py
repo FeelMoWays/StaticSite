@@ -1,3 +1,4 @@
+import sys
 import os
 import shutil
 from generate_page import generate_page
@@ -22,7 +23,7 @@ def copy_files(source,destination):
                 recursive_copy(src_path,dest_path)
     recursive_copy(source,destination)
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
     for entry in os.listdir(dir_path_content):
         content_path = os.path.join(dir_path_content,entry)
         dest_path = os.path.join(dest_dir_path,entry)
@@ -31,21 +32,21 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
             if entry.endswith(".md"):
                 dest_path = dest_path.replace(".md",".html")
 
-                generate_page(content_path,template_path,dest_path)
+                generate_page(content_path,template_path,dest_path,basepath)
         else:
             os.makedirs(dest_path,exist_ok=True)
 
-            generate_pages_recursive(content_path,template_path,dest_path)
+            generate_pages_recursive(content_path,template_path,dest_path,basepath)
 
 def main():
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     static_path = os.path.join(project_root, "static")
     content_path = os.path.join(project_root, "content")
     template_path = os.path.join(project_root, "template.html")
-    public_path = os.path.join(project_root, "public")
-
-    copy_files(static_path, public_path)
-    generate_pages_recursive(content_path, template_path, public_path)
+    docs_path = os.path.join(project_root, "docs")
+    basepath = sys.argv[1] if len(sys.argv) > 1 else "/"
+    copy_files(static_path, docs_path)
+    generate_pages_recursive(content_path, template_path, docs_path, basepath)
 
 if __name__ == "__main__":
     main()
